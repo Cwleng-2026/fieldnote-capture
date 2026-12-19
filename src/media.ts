@@ -1,4 +1,6 @@
 import { App, normalizePath, TFile, Vault } from 'obsidian';
+import { readCaptureGps } from './media-gps';
+import type { CaptureGps } from './types';
 
 /** 相机/相册采集到的媒体数据 */
 export interface CapturedMedia {
@@ -6,6 +8,8 @@ export interface CapturedMedia {
 	extension: string;
 	/** 原始文件名（选图时保留，拍照时为 null） */
 	originalName?: string;
+	/** 媒体自身记录的拍摄定位（EXIF / QuickTime），仅相册选图/视频时有 */
+	captureGps?: CaptureGps;
 }
 
 const IMAGE_EXTS: Record<string, string> = {
@@ -105,13 +109,21 @@ export async function saveMedia(
 	return { file, embed: link };
 }
 
-/** 从 <input type="file"> 的 File 读取为 CapturedMedia。 */
-export async function fileToMedia(file: File): Promise<CapturedMedia> {
+/**
+ * 从 <input type="file"> 的 File 读取为 CapturedMedia。
+ * readGps=true 时读取媒体自带拍摄定位（图片 EXIF / 视频 QuickTime ISO6709），
+ * 用于相册选图；拍照命令传 false，跳过 EXIF 解析（iOS 相机图 EXIF 常被剥离，
+ * 读它无用且拖慢写入），拍照定位改用设备当前 GPS。
+ */
+export async function fileToMedia(file: File, readGps = true): Promise<CapturedMedia> {
 	const data = await file.arrayBuffer();
+	const extension = extForMime(file.type);
+	const captureGps = readGps ? await readCaptureGps(data, extension) : undefined;
 	return {
 		data,
-		extension: extForMime(file.type),
+		extension,
 		originalName: file.name,
+		captureGps,
 	};
 }
 

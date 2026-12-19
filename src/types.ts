@@ -9,15 +9,12 @@ export interface FieldNoteSettings {
 	addLocation: boolean;
 	/** 地图链接使用的坐标系 */
 	mapRegion: MapRegion;
-	/** 拍照时是否直接插入定位链接（独立于 addLocation 的手动命令） */
-	insertLinkAfterPhoto: boolean;
 }
 
 export const DEFAULT_SETTINGS: FieldNoteSettings = {
 	folder: '',
 	addLocation: true,
 	mapRegion: 'auto',
-	insertLinkAfterPhoto: true,
 };
 
 /** 单一定位结果 */
@@ -25,4 +22,10 @@ export interface LocationResult {
 	lat: number;
 	lon: number;
 	error?: string;
+}
+
+/** 媒体自带的拍摄定位（EXIF / QuickTime ISO6709，WGS-84） */
+export interface CaptureGps {
+	lat: number;
+	lon: number;
 }

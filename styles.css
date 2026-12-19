@@ -16,3 +16,14 @@
 .fieldnote-hint {
 	color: var(--text-muted);
 }
+
+/* 文件选择器 input 挂到 body 后需隐藏，但不能 display:none（部分 iOS WebView 不触发 click） */
+.fieldnote-file-input {
+	position: fixed;
+	left: -9999px;
+	top: 0;
+	width: 1px;
+	height: 1px;
+	opacity: 0;
+	pointer-events: none;
+}

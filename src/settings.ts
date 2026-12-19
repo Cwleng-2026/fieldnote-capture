@@ -49,17 +49,5 @@ export class FieldNoteSettingTab extends PluginSettingTab {
 						await this.plugin.saveSettings();
 					}),
 			);
-
-		new Setting(containerEl)
-			.setName('Insert link after photo / 拍照后插入定位链接命令')
-			.setDesc('Register a separate command to insert a location link without taking a photo. / 注册独立的“插入定位链接”命令，不拍照也能插入。')
-			.addToggle((toggle) =>
-				toggle
-					.setValue(this.plugin.settings.insertLinkAfterPhoto)
-					.onChange(async (value) => {
-						this.plugin.settings.insertLinkAfterPhoto = value;
-						await this.plugin.saveSettings();
-					}),
-			);
 	}
 }

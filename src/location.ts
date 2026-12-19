@@ -2,36 +2,68 @@ import type { LocationResult } from './types';
 
 /**
  * 获取设备当前位置（WGS-84 原始坐标）。
- * 浏览器 navigator.geolocation 返回的即 WGS-84；坐标系转换在 coordinates.ts 处理。
  *
- * 与基线行为对齐：短缓存 5 秒、15 秒超时、高精度关闭（移动端更省时）。
+ * Obsidian 移动端自 v1.11 起支持标准 navigator.geolocation（Map View 插件同款用法）。
+ * 关键参数与 Map View 一致：enableHighAccuracy: true / maximumAge: 5000 / timeout: 10000。
+ * 之前用 false + 8s 在 iOS 上会失败。
+ *
+ * 另加一层 JS 硬超时兜底：某些 WebView 会静默吞掉回调，既不成功也不报错，
+ * 保证 Promise 必定返回并带出具体错误码，方便诊断。
  */
+const HARD_TIMEOUT_MS = 13000;
+
 export function getCurrentLocation(): Promise<LocationResult> {
 	return new Promise((resolve) => {
 		if (typeof navigator === 'undefined' || !navigator.geolocation) {
-			resolve({ lat: 0, lon: 0, error: '当前环境不支持定位' });
+			resolve({ lat: 0, lon: 0, error: '当前环境不支持定位（geolocation 不存在）' });
 			return;
 		}
 
-		navigator.geolocation.getCurrentPosition(
-			(pos) => {
-				resolve({
-					lat: pos.coords.latitude,
-					lon: pos.coords.longitude,
-				});
-			},
-			(err) => {
-				let message = '暂时无法获取位置';
-				if (err.code === 1) message = '未获得定位权限';
-				else if (err.code === 2) message = '位置信息不可用';
-				else if (err.code === 3) message = '系统定位超时';
-				resolve({ lat: 0, lon: 0, error: message });
-			},
-			{
-				enableHighAccuracy: false,
-				maximumAge: 5000,
-				timeout: 15000,
-			},
-		);
+		let settled = false;
+		const finish = (result: LocationResult): void => {
+			if (settled) return;
+			settled = true;
+			window.clearTimeout(hardTimer);
+			resolve(result);
+		};
+
+		// JS 层硬超时兜底：略大于原生 timeout，确保能拿到原生错误信息
+		const hardTimer = window.setTimeout(() => {
+			finish({
+				lat: 0,
+				lon: 0,
+				error: '定位无响应（code=hard-timeout；请确认系统设置已允许 Obsidian 使用定位服务）',
+			});
+		}, HARD_TIMEOUT_MS);
+
+		try {
+			navigator.geolocation.getCurrentPosition(
+				(pos) => {
+					finish({
+						lat: pos.coords.latitude,
+						lon: pos.coords.longitude,
+					});
+				},
+				(err) => {
+					const label: Record<number, string> = {
+						1: '权限被拒绝',
+						2: '位置不可用',
+						3: '定位超时',
+					};
+					finish({
+						lat: 0,
+						lon: 0,
+						error: `code=${err.code}（${label[err.code] ?? '未知'}）${err.message ? ' · ' + err.message : ''}`,
+					});
+				},
+				{
+					enableHighAccuracy: true,
+					maximumAge: 5000,
+					timeout: 10000,
+				},
+			);
+		} catch (e) {
+			finish({ lat: 0, lon: 0, error: `定位调用异常：${(e as Error).message}` });
+		}
 	});
 }
