@@ -1,0 +1,10 @@
+node_modules/
+main.js
+*.js.map
+data.json
+.DS_Store
+*.log
+
+# 本地内部资料，不进入公开发布仓库
+baseline/
+docs/

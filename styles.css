@@ -1,0 +1,14 @@
+.fieldnote-video,
+.fieldnote-preview {
+	display: block;
+	width: 100%;
+	max-width: 480px;
+	border-radius: 6px;
+	margin-bottom: 12px;
+}
+
+.fieldnote-actions {
+	display: flex;
+	gap: 8px;
+	flex-wrap: wrap;
+}
