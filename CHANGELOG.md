@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.1 — 社区审查修复版
+- 修复 Obsidian 社区自动审查报出的全部 error：
+  - manifest description 末尾补标点
+  - 移除会丢失精度的浮点字面量
+  - 移动端判断改用官方 `Platform.isMobile`
+  - 读取内部配置改为类型安全的封装，消除 unsafe access
+  - 元素显隐改用官方 `hide()/show()` 与 CSS 类，不再直接写 `style.display/color`
+  - 消除 floating promise；元素创建改用官方 `createEl()`
+- 坐标转换算法校验向量保持不变（39.907374,116.391349 → 39.908775,116.397590）
+
 ## 1.0.0 — 首个发布版本
 - 以 Obsidian 官方 sample-plugin 为脚手架，源码独立重写（clean-room reimplementation）
 - 命令：拍照 / 插入定位链接 / 插入照片或视频；均带中英双语名称

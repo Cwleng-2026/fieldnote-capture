@@ -1,9 +1,9 @@
 {
   "id": "fieldnote-capture",
   "name": "FieldNote",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "minAppVersion": "1.5.7",
-  "description": "现场拍记：拍照/选图并把定位链接插入笔记 · Capture photos and insert location links at the cursor",
+  "description": "现场拍记：拍照/选图并把定位链接插入笔记。Capture photos and insert location links at the cursor.",
   "author": "Cwleng-2026",
   "authorUrl": "https://github.com/Cwleng-2026",
   "isDesktopOnly": false

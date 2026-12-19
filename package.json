@@ -1,6 +1,6 @@
 {
   "name": "fieldnote-capture",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Obsidian plugin: capture photos and insert location links at the cursor",
   "main": "main.js",
   "scripts": {
@@ -17,8 +17,12 @@
   "license": "MIT",
   "devDependencies": {
     "@types/node": "^22.0.0",
+    "@typescript-eslint/eslint-plugin": "^8.76.0",
+    "@typescript-eslint/parser": "^8.76.0",
     "builtin-modules": "^3.3.0",
     "esbuild": "^0.25.0",
+    "eslint": "^9.39.5",
+    "eslint-plugin-obsidianmd": "^0.6.0",
     "obsidian": "latest",
     "tslib": "^2.8.1",
     "typescript": "^5.7.3"

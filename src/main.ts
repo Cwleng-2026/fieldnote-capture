@@ -5,6 +5,7 @@ import {
 	MarkdownView,
 	Modal,
 	Notice,
+	Platform,
 	Plugin,
 	TFile,
 } from 'obsidian';
@@ -98,8 +99,7 @@ export default class FieldNotePlugin extends Plugin {
 			new Notice('没有可编辑的笔记');
 			return;
 		}
-		const isMobile = (this.app as any).isMobile === true;
-		if (isMobile) {
+		if (Platform.isMobile) {
 			this.openCameraInput(editor, file);
 		} else {
 			new CaptureModal(this.app, this, async (media) => {
@@ -110,7 +110,7 @@ export default class FieldNotePlugin extends Plugin {
 
 	/** 移动端：用 capture 属性调起系统相机。 */
 	private openCameraInput(editor: Editor, file: TFile): void {
-		const input = document.createElement('input');
+		const input = createEl('input');
 		input.type = 'file';
 		input.accept = 'image/*';
 		input.capture = 'environment';
@@ -134,7 +134,7 @@ export default class FieldNotePlugin extends Plugin {
 			new Notice('没有可编辑的笔记');
 			return;
 		}
-		const input = document.createElement('input');
+		const input = createEl('input');
 		input.type = 'file';
 		input.accept = 'image/*,video/*';
 		input.multiple = true;
@@ -222,14 +222,14 @@ class CaptureModal extends Modal {
 		contentEl.createEl('h2', { text: '拍照 / Take a picture' });
 
 		this.previewEl = contentEl.createEl('img', { cls: 'fieldnote-preview' });
-		this.previewEl.style.display = 'none';
+		this.previewEl.hide();
 
 		this.videoEl = contentEl.createEl('video', { cls: 'fieldnote-video' });
 		this.videoEl.setAttribute('playsinline', '');
 		this.videoEl.muted = true;
 		this.video = this.videoEl;
 
-		this.actionsEl = contentEl.createEl('div', { cls: 'fieldnote-actions' });
+		this.actionsEl = contentEl.createDiv({ cls: 'fieldnote-actions' });
 
 		try {
 			this.stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
@@ -237,11 +237,11 @@ class CaptureModal extends Modal {
 			await this.videoEl.play();
 			this.showCaptureActions();
 		} catch {
-			this.videoEl.style.display = 'none';
-			const p = contentEl.createEl('p', {
+			this.videoEl.hide();
+			contentEl.createEl('p', {
+				cls: 'fieldnote-hint',
 				text: '无法访问摄像头（macOS Obsidian 可能缺少相机权限）。请使用“选图”命令，或用系统相机拍好后插入。',
 			});
-			p.style.color = 'var(--text-muted)';
 			this.showChooseAction();
 		}
 	}
@@ -251,7 +251,7 @@ class CaptureModal extends Modal {
 		this.actionsEl.empty();
 		this.addButton(this.actionsEl, 'Capture / 拍摄', async () => {
 			if (!this.video) return;
-			const canvas = document.createElement('canvas');
+			const canvas = createEl('canvas');
 			canvas.width = this.video.videoWidth || 1280;
 			canvas.height = this.video.videoHeight || 720;
 			const ctx = canvas.getContext('2d');
@@ -259,10 +259,10 @@ class CaptureModal extends Modal {
 			ctx.drawImage(this.video, 0, 0, canvas.width, canvas.height);
 			this.dataUrl = canvas.toDataURL('image/jpeg', 0.9);
 			this.stopStream();
-			if (this.videoEl) this.videoEl.style.display = 'none';
+			if (this.videoEl) this.videoEl.hide();
 			if (this.previewEl) {
 				this.previewEl.src = this.dataUrl;
-				this.previewEl.style.display = 'block';
+				this.previewEl.show();
 			}
 			this.showReviewActions();
 		});
@@ -273,8 +273,8 @@ class CaptureModal extends Modal {
 		this.actionsEl.empty();
 		this.addButton(this.actionsEl, 'Retake / 重拍', () => {
 			this.dataUrl = null;
-			if (this.previewEl) this.previewEl.style.display = 'none';
-			if (this.videoEl) this.videoEl.style.display = 'block';
+			if (this.previewEl) this.previewEl.hide();
+			if (this.videoEl) this.videoEl.show();
 			void this.startCamera();
 		});
 		this.addButton(this.actionsEl, 'Insert / 插入', async () => {
@@ -301,7 +301,7 @@ class CaptureModal extends Modal {
 	private showChooseAction(): void {
 		if (!this.actionsEl) return;
 		this.addButton(this.actionsEl, '选图 / Choose a photo', () => {
-			const input = document.createElement('input');
+			const input = createEl('input');
 			input.type = 'file';
 			input.accept = 'image/*';
 			input.onchange = async () => {

@@ -10,7 +10,7 @@ import type { MapRegion } from './types';
 
 const PI = Math.PI;
 const A = 6378245.0; // 克拉索夫斯基椭球长半轴
-const EE = 0.00669342162296594323; // 扁率平方
+const EE = 0.006693421622965943; // 扁率平方（JS 双精度实际可表示值）
 
 function outOfChina(lat: number, lon: number): boolean {
 	return lon < 73.66 || lon > 135.05 || lat < 3.86 || lat > 53.55;

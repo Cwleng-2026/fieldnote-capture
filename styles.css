@@ -12,3 +12,7 @@
 	gap: 8px;
 	flex-wrap: wrap;
 }
+
+.fieldnote-hint {
+	color: var(--text-muted);
+}

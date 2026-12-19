@@ -1,4 +1,4 @@
-import { App, normalizePath, TFile } from 'obsidian';
+import { App, normalizePath, TFile, Vault } from 'obsidian';
 
 /** 相机/相册采集到的媒体数据 */
 export interface CapturedMedia {
@@ -54,12 +54,25 @@ async function ensureFolder(app: App, folder: string): Promise<void> {
 	}
 }
 
+/**
+ * 读取 Obsidian 内部配置项（getConfig 未在公开类型中声明）。
+ * 用 unknown 中转并逐项收窄，避免 any 的 unsafe 告警。
+ */
+function readAppConfig(app: App, key: string): unknown {
+	const vaultWithConfig = app.vault as Vault & {
+		getConfig?: (name: string) => unknown;
+	};
+	return vaultWithConfig.getConfig?.(key);
+}
+
 /** 解析目标文件夹：设置值优先，留空则用 Obsidian 默认附件位置。 */
 function resolveFolder(app: App, settingFolder: string): string {
 	if (settingFolder.trim()) return normalizePath(settingFolder.trim());
 	// Obsidian 默认附件位置配置（'/' 表示库根）
-	const configured = (app.vault as any).getConfig?.('attachmentFolderPath') as string | undefined;
-	if (configured && configured !== '/') return normalizePath(configured);
+	const configured = readAppConfig(app, 'attachmentFolderPath');
+	if (typeof configured === 'string' && configured && configured !== '/') {
+		return normalizePath(configured);
+	}
 	return '';
 }
 
@@ -84,7 +97,7 @@ export async function saveMedia(
 	const path = normalizePath(folder ? `${folder}/${name}` : name);
 
 	const file = await app.vault.createBinary(path, media.data);
-	const useMarkdownLinks = (app.vault as any).getConfig?.('useMarkdownLinks') === true;
+	const useMarkdownLinks = readAppConfig(app, 'useMarkdownLinks') === true;
 	const link = useMarkdownLinks
 		? `![](${encodeURI(file.path)})`
 		: `![[${file.path}]]`;
@@ -107,7 +120,7 @@ export function dataUrlToMedia(dataUrl: string, quality: number): Promise<Captur
 	return new Promise((resolve, reject) => {
 		const image = new Image();
 		image.onload = () => {
-			const canvas = document.createElement('canvas');
+			const canvas = createEl('canvas');
 			canvas.width = image.width;
 			canvas.height = image.height;
 			const ctx = canvas.getContext('2d');
@@ -122,7 +135,7 @@ export function dataUrlToMedia(dataUrl: string, quality: number): Promise<Captur
 						reject(new Error('图像编码失败'));
 						return;
 					}
-					blob.arrayBuffer().then((data) => resolve({ data, extension: 'jpg' }));
+					void blob.arrayBuffer().then((data) => resolve({ data, extension: 'jpg' }));
 				},
 				'image/jpeg',
 				quality,
