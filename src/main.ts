@@ -25,6 +25,7 @@ export default class FieldNotePlugin extends Plugin {
 		this.addCommand({
 			id: 'take-picture',
 			name: '拍照 / Take a picture',
+			icon: 'camera',
 			editorCallback: (editor, ctx) => this.takePicture(editor, ctx),
 		});
 
@@ -32,6 +33,7 @@ export default class FieldNotePlugin extends Plugin {
 		this.addCommand({
 			id: 'insert-location-link',
 			name: 'Insert location link / 插入定位链接',
+			icon: 'map-pin',
 			editorCallback: (editor, ctx) => this.insertLocationLink(editor, ctx),
 		});
 
@@ -39,6 +41,7 @@ export default class FieldNotePlugin extends Plugin {
 		this.addCommand({
 			id: 'insert-photo-with-gps',
 			name: '插入照片/视频 / Insert photo or video',
+			icon: 'image-plus',
 			editorCallback: (editor, ctx) => this.pickFiles(editor, ctx),
 		});
 
@@ -46,6 +49,7 @@ export default class FieldNotePlugin extends Plugin {
 		this.addCommand({
 			id: 'diagnose',
 			name: '诊断环境 / Diagnose environment',
+			icon: 'stethoscope',
 			callback: () => this.diagnose(),
 		});
 
