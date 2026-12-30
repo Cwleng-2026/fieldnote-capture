@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.1.1 — 现场操作面板
+
+打开一篇可编辑的笔记，运行「FieldNote：操作面板 / Quick Panel」。拍照后可直接添加多行文字备注，也可以用手机键盘听写。保存后回到面板，继续记录。
+
+- 拍照、文字备注、插入定位和批量导入照片或视频集中在同一面板。原有命令继续可用。
+- 「附加定位」与插件设置同步。关闭后仍可单独插入当前位置。导入媒体时只使用文件自带的拍摄位置。
+- 修复测试版中反复切换附加定位可能导致面板卡住的问题。
+
+## English
+
+Open an editable note and run **FieldNote: 操作面板 / Quick Panel**. After taking a photo, type a multiline note or dictate with your phone keyboard. Save to return to the panel and keep capturing.
+
+- Take photos, add notes, insert a location, or import multiple photos and videos from one panel. Existing commands remain available.
+- The location switch syncs with plugin settings. You can still insert your current location separately when the switch is off. Imports use only location data embedded in the media.
+- Fixed a freeze when toggling location in the preview build.
+
 ## 1.0.8 — 命令补图标
 - 为 4 个命令注册图标：拍照 `camera`、插入定位链接 `map-pin`、插入照片/视频 `image-plus`、诊断环境 `stethoscope`
 - 修复手机工具栏命令按钮显示为 `?` 的问题

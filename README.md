@@ -3,6 +3,12 @@
 > 在 Obsidian 笔记里拍照、选图，并把带定位链接的记录插入光标处。
 > Capture photos or pick images, then insert location-tagged notes right at the cursor.
 
+## 操作面板 / Quick Panel
+
+打开一篇可编辑的笔记，运行「FieldNote：操作面板 / Quick Panel」。拍照后可直接添加多行文字备注，也可以用手机键盘听写。保存后回到面板，继续记录。
+
+Open an editable note and run **FieldNote: 操作面板 / Quick Panel**. After taking a photo, type a multiline note or dictate with your phone keyboard. Save to return to the panel and keep capturing.
+
 ## 功能 / Features
 - 📷 拍照记录：编辑器右键菜单或命令面板调用相机，图片保存到库内并嵌入光标处（含行中插入）
 - 🖼️ 选图导入：从相册/文件多选图片或视频，每个文件自动带上它**拍摄时**记录的定位（图片读 EXIF、视频读 QuickTime ISO6709），不会误用当前位置
