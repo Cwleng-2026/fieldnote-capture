@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.2 — 中英文界面 / Localized interface
+
+- 跟随 Obsidian 语言显示中文或英文，保留原命令 ID 和笔记格式。
+- Quick Panel now uses TypeScript imports and follows the Obsidian language.
+
+
 ## 1.1.1 — 现场操作面板
 
 打开一篇可编辑的笔记，运行「FieldNote：操作面板 / Quick Panel」。拍照后可直接添加多行文字备注，也可以用手机键盘听写。保存后回到面板，继续记录。

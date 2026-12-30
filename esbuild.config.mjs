@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import esbuild from "esbuild";
 import process from "process";
 import builtins from "builtin-modules";
@@ -38,10 +37,7 @@ const context = await esbuild.context({
 	sourcemap: prod ? false : "inline",
 	treeShaking: true,
 	outfile: "main.js",
-	// The 1.1.1 panel adapter uses the pinned 1.0.8 bundle bindings.
-	// Re-run node test-panel.cjs after changing dependencies or core code.
-	minify: true,
-	footer: { js: "\n" + readFileSync("src/panel.js", "utf8").trimEnd() },
+	minify: prod,
 });
 
 if (prod) {

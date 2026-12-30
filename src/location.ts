@@ -1,9 +1,10 @@
+import { t } from './i18n';
 import type { LocationResult } from './types';
 
 /**
- * 获取设备当前位置（WGS-84 原始坐标）。
+ * 获取设备当前位置(WGS-84 原始坐标)。
  *
- * Obsidian 移动端自 v1.11 起支持标准 navigator.geolocation（Map View 插件同款用法）。
+ * Obsidian 移动端自 v1.11 起支持标准 navigator.geolocation(Map View 插件同款用法)。
  * 关键参数与 Map View 一致：enableHighAccuracy: true / maximumAge: 5000 / timeout: 10000。
  * 之前用 false + 8s 在 iOS 上会失败。
  *
@@ -15,7 +16,7 @@ const HARD_TIMEOUT_MS = 13000;
 export function getCurrentLocation(): Promise<LocationResult> {
 	return new Promise((resolve) => {
 		if (typeof navigator === 'undefined' || !navigator.geolocation) {
-			resolve({ lat: 0, lon: 0, error: '当前环境不支持定位（geolocation 不存在）' });
+			resolve({ lat: 0, lon: 0, error: t('geoMissing') });
 			return;
 		}
 
@@ -32,7 +33,7 @@ export function getCurrentLocation(): Promise<LocationResult> {
 			finish({
 				lat: 0,
 				lon: 0,
-				error: '定位无响应（code=hard-timeout；请确认系统设置已允许 Obsidian 使用定位服务）',
+				error: t('timeout'),
 			});
 		}, HARD_TIMEOUT_MS);
 
@@ -46,14 +47,14 @@ export function getCurrentLocation(): Promise<LocationResult> {
 				},
 				(err) => {
 					const label: Record<number, string> = {
-						1: '权限被拒绝',
-						2: '位置不可用',
-						3: '定位超时',
+						1: t('denied'),
+						2: t('unavailable'),
+						3: t('expired'),
 					};
 					finish({
 						lat: 0,
 						lon: 0,
-						error: `code=${err.code}（${label[err.code] ?? '未知'}）${err.message ? ' · ' + err.message : ''}`,
+						error: `code=${err.code}(${label[err.code] ?? t('unknown')})${err.message ? ' · ' + err.message : ''}`,
 					});
 				},
 				{
@@ -63,7 +64,7 @@ export function getCurrentLocation(): Promise<LocationResult> {
 				},
 			);
 		} catch (e) {
-			finish({ lat: 0, lon: 0, error: `定位调用异常：${(e as Error).message}` });
+			finish({ lat: 0, lon: 0, error: t('geoError', (e as Error).message) });
 		}
 	});
 }

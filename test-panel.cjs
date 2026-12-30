@@ -10,7 +10,10 @@ class El {
  empty(){} hide(){} show(){} addClass(){} remove(){} focus(){} blur(){} click(){} setAttribute(k,v){this[k]=v}
 }
 const cmds={}
+const lang=process.argv[2] || 'zh'
+const zh=/^zh([-_]|$)/i.test(lang)
 const obs={
+ getLanguage:()=>lang,
  TFile:class{},Notice:class{},Platform:{isMobile:true},setIcon(){},normalizePath:p=>p,
  Plugin:class {addCommand(c){cmds[c.id]=c}registerEvent(){}register(){}addSettingTab(){}addRibbonIcon(){}async loadData(){}async saveData(){}},
  PluginSettingTab:class{},Modal:class{constructor(app){this.app=app;this.modalEl=new El();this.contentEl=new El();this.titleEl=new El()}open(){this.onOpen()}close(){this.onClose()}},
@@ -30,21 +33,26 @@ plugin.app={workspace:{on(){},getActiveViewOfType:()=>view},vault:{getConfig:()=
  assert.equal(Object.keys(cmds).length,5)
  cmds['quick-panel'].callback()
  const p=plugin.panel
+ assert.equal(cmds['quick-panel'].name,zh?'操作面板':'Quick Panel')
+ assert.equal(cmds['take-picture'].name,zh?'拍照':'Take Photo')
+ assert.equal(p.feedback.text,zh?'准备就绪':'Ready')
+ assert.equal(toggle['aria-checked'],'true')
+ console.log('Locale:',lang)
  plugin.buildLocLineIfNeeded=async()=>'GPS'
  for(const name of ['a.jpg','b.jpg']){
   p.controls[0].onclick()
   p.input.files=[{name,type:'image/jpeg',arrayBuffer:async()=>new ArrayBuffer(0)}]
   p.input.onchange()
   await new Promise(resolve=>setImmediate(resolve))
-  assert.match(p.feedback.text,/照片及定位已插入/)
+  assert.match(p.feedback.text,zh?/照片及定位已插入/:/Photo and location inserted/)
   p.controls[1].onclick()
   area.value='语音\n第二行'
-  buttons['保存'].onclick()
+  buttons[zh?'保存':'Save'].onclick()
  }
  assert.equal(content.replace(/ \d{4}-\d{2}-\d{2} \d{6}/g,''),'前文\n![[a.jpg]]\nGPS\n\n语音\n第二行\n\n![[b.jpg]]\nGPS\n\n语音\n第二行\n\n后文')
  const previous=content
  p.pick(true);p.input.oncancel()
- p.memo();buttons['取消'].onclick()
+ p.memo();buttons[zh?'取消':'Cancel'].onclick()
  assert.equal(content,previous)
  let writes=0
  plugin.saveSettings=async()=>{writes++}
@@ -64,7 +72,7 @@ plugin.app={workspace:{on(){},getActiveViewOfType:()=>view},vault:{getConfig:()=
  assert.equal(writes,102)
  assert.equal(toggle.disabled,true)
  assert.ok(p.controls.every(b=>!b.disabled))
- p.memo();buttons['取消'].onclick()
+ p.memo();buttons[zh?'取消':'Cancel'].onclick()
  release();await pending
  assert.equal(toggle.disabled,false)
  plugin.saveSettings=async()=>{}
@@ -74,7 +82,7 @@ plugin.app={workspace:{on(){},getActiveViewOfType:()=>view},vault:{getConfig:()=
  await p.importFiles(['c.jpg','d.mp4'].map(name=>({name,type:name==='c.jpg'?'image/jpeg':'video/mp4',arrayBuffer:async()=>new ArrayBuffer(0)})),false,null,false)
  assert.match(content,/c.*jpg.*\n\n.*d.*mp4/)
  view.file={basename:'另一篇'}
- assert.throws(()=>p.insert('误写'),/笔记已变化/)
+ assert.throws(()=>p.insert('误写'),zh?/笔记已变化/:/The note changed/)
  p.close()
  assert.equal(plugin.panel,null)
  console.log('PASS commands, repeated capture, multiline memo, cursor, cancel, settings, media batch, note change, close')

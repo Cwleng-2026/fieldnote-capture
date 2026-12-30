@@ -1,3 +1,5 @@
+import { t } from './i18n';
+import { Panel } from './panel';
 import {
 	App,
 	Editor,
@@ -17,14 +19,35 @@ import { DEFAULT_SETTINGS, FieldNoteSettings } from './types';
 
 export default class FieldNotePlugin extends Plugin {
 	settings!: FieldNoteSettings;
+	panel: Panel | null = null;
+	savingLocation = false;
+	draft: {file: TFile; text: string} | null = null;
+
+	openDesktopCamera(callback: (media: CapturedMedia) => Promise<void>): void {
+		new CaptureModal(this.app, this, callback).open();
+	}
 
 	async onload(): Promise<void> {
 		await this.loadSettings();
+		const open = () => {
+			const view = this.app.workspace.getActiveViewOfType(MarkdownView);
+			if (!view?.file || view.getMode() !== 'source') {
+				new Notice(t('openNote'));
+				return;
+			}
+			if (!this.panel) {
+				this.panel = new Panel(this, view);
+				this.panel.open();
+			}
+		};
+		this.addCommand({id:'quick-panel', name:t('quick'), icon:'camera', callback:open});
+		this.addRibbonIcon('camera', 'FieldNote · '+t('quick'), open);
+		this.register(() => this.panel?.close());
 
 		// 命令 1：拍照（桌面摄像头 / 移动端系统相机）
 		this.addCommand({
 			id: 'take-picture',
-			name: '拍照 / Take a picture',
+			name: t('take'),
 			icon: 'camera',
 			editorCallback: (editor, ctx) => this.takePicture(editor, ctx),
 		});
@@ -32,7 +55,7 @@ export default class FieldNotePlugin extends Plugin {
 		// 命令 2：插入定位链接（不拍照）
 		this.addCommand({
 			id: 'insert-location-link',
-			name: 'Insert location link / 插入定位链接',
+			name: t('location'),
 			icon: 'map-pin',
 			editorCallback: (editor, ctx) => this.insertLocationLink(editor, ctx),
 		});
@@ -40,7 +63,7 @@ export default class FieldNotePlugin extends Plugin {
 		// 命令 3：从相册/文件选图并插入
 		this.addCommand({
 			id: 'insert-photo-with-gps',
-			name: '插入照片/视频 / Insert photo or video',
+			name: t('media'),
 			icon: 'image-plus',
 			editorCallback: (editor, ctx) => this.pickFiles(editor, ctx),
 		});
@@ -48,7 +71,7 @@ export default class FieldNotePlugin extends Plugin {
 		// 诊断命令：在移动端一眼看清环境能力，便于定位“没反应”的原因
 		this.addCommand({
 			id: 'diagnose',
-			name: '诊断环境 / Diagnose environment',
+			name: t('diagnose'),
 			icon: 'stethoscope',
 			callback: () => this.diagnose(),
 		});
@@ -58,19 +81,19 @@ export default class FieldNotePlugin extends Plugin {
 			this.app.workspace.on('editor-menu', (menu, editor, info) => {
 				menu.addItem((item) =>
 					item
-						.setTitle('拍照 / Take a picture')
+						.setTitle(t('take'))
 						.setIcon('camera')
 						.onClick(() => this.takePicture(editor, info)),
 				);
 				menu.addItem((item) =>
 					item
-						.setTitle('插入定位链接 / Insert location link')
+						.setTitle(t('location'))
 						.setIcon('map-pin')
 						.onClick(() => this.insertLocationLink(editor, info)),
 				);
 				menu.addItem((item) =>
 					item
-						.setTitle('插入照片/视频 / Insert photo or video')
+						.setTitle(t('media'))
 						.setIcon('image')
 						.onClick(() => this.pickFiles(editor, info)),
 				);
@@ -90,20 +113,21 @@ export default class FieldNotePlugin extends Plugin {
 		const hasNote = !!view?.file;
 		const hasGeo = typeof navigator !== 'undefined' && !!navigator.geolocation;
 		const hasMediaDevices = typeof navigator !== 'undefined' && !!navigator.mediaDevices;
-		new Notice('诊断中：正在实测设备定位（最多 13 秒）…', 3000);
+		new Notice(t('checking'), 3000);
 		const loc = await getCurrentLocation();
 		const locText = loc.error
-			? `失败: ${loc.error}`
-			: `成功: ${loc.lat.toFixed(5)}, ${loc.lon.toFixed(5)}`;
+			? t('failure', loc.error)
+			: t('success', loc.lat.toFixed(5), loc.lon.toFixed(5));
+		const yesNo = (value: boolean) => t(value ? 'yes' : 'no');
 		const lines = [
-			`FieldNote 诊断 / Diagnostics`,
-			`版本 Version: ${this.manifest.version}`,
-			`移动端 isMobile: ${Platform.isMobile}`,
-			`有活动笔记 active note: ${hasNote}`,
-			`定位 API geolocation: ${hasGeo}`,
-			`摄像头 API mediaDevices: ${hasMediaDevices}`,
-			`实测定位 GPS: ${locText}`,
-			`目标文件夹 folder: ${this.settings.folder || '(默认 default)'}`,
+			t('diag'),
+			t('version', this.manifest.version),
+			t('mobile', yesNo(Platform.isMobile)),
+			t('active', yesNo(hasNote)),
+			t('geo', yesNo(hasGeo)),
+			t('cameraApi', yesNo(hasMediaDevices)),
+			t('gps', locText),
+			t('target', this.settings.folder || t('defaultFolder')),
 		];
 		new Notice(lines.join('\n'), 20000);
 	}
@@ -112,20 +136,20 @@ export default class FieldNotePlugin extends Plugin {
 	async insertLocationLink(editor: Editor, ctx: MarkdownView | MarkdownFileInfo): Promise<void> {
 		const file = ctx.file;
 		if (!file) {
-			new Notice('没有可编辑的笔记');
+			new Notice(t('noEditor'));
 			return;
 		}
 		const snapshot = editor.getValue();
 		const pos = editor.getCursor('from');
 
-		new Notice('正在获取设备定位…');
+		new Notice(t('locating'));
 		const loc = await getCurrentLocation();
 		if (loc.error) {
-			new Notice(`定位失败：${loc.error}`);
+			new Notice(t('locFail', loc.error));
 			return;
 		}
 		if (editor.getValue() !== snapshot) {
-			new Notice('笔记已变化，未插入定位。');
+			new Notice(t('skipped'));
 			return;
 		}
 
@@ -142,7 +166,7 @@ export default class FieldNotePlugin extends Plugin {
 	async takePicture(editor: Editor, ctx: MarkdownView | MarkdownFileInfo): Promise<void> {
 		const file = ctx.file;
 		if (!file) {
-			new Notice('没有可编辑的笔记');
+			new Notice(t('noEditor'));
 			return;
 		}
 		if (Platform.isMobile) {
@@ -194,14 +218,14 @@ export default class FieldNotePlugin extends Plugin {
 			editor.focus();
 			const picked = files[0];
 			if (!picked) return;
-			new Notice('已选照片，正在写入…');
+			new Notice(t('writing'));
 			try {
 				// readGps=false：跳过 EXIF 解析，恢复写入速度
 				const media = await fileToMedia(picked, false);
 				const locLine = await locLinePromise;
 				await this.commitMedia(editor, file, media, locLine);
 			} catch (e) {
-				new Notice(`处理照片失败：${(e as Error).message}`);
+				new Notice(t('photoFail', (e as Error).message));
 			}
 		});
 	}
@@ -210,23 +234,23 @@ export default class FieldNotePlugin extends Plugin {
 	async pickFiles(editor: Editor, ctx: MarkdownView | MarkdownFileInfo): Promise<void> {
 		const file = ctx.file;
 		if (!file) {
-			new Notice('没有可编辑的笔记');
+			new Notice(t('noEditor'));
 			return;
 		}
 		this.openFilePicker('image/*,video/*', false, true, async (files) => {
 			editor.focus();
-			new Notice(`已选 ${files.length} 个文件，正在写入…`);
+			new Notice(t('writeMany', files.length));
 			for (const picked of files) {
 				try {
 					const media = await fileToMedia(picked);
 					// 关键：相册媒体定位只认文件拍摄时的位置，绝不回退设备当前定位
 					const locLine = this.buildCaptureLocLine(media);
 					if (this.settings.addLocation && !locLine) {
-						new Notice(`${picked.name}：未找到拍摄定位信息，本次未添加定位行`);
+						new Notice(t('noGps', picked.name));
 					}
 					await this.commitMedia(editor, file, media, locLine);
 				} catch (e) {
-					new Notice(`处理 ${picked.name} 失败：${(e as Error).message}`);
+					new Notice(t('fileError', picked.name, (e as Error).message));
 				}
 			}
 		});
@@ -236,7 +260,7 @@ export default class FieldNotePlugin extends Plugin {
 	 * 用媒体自身记录的拍摄定位（EXIF / QuickTime ISO6709）生成定位行。
 	 * 读不到返回空串——绝不回退设备当前定位，避免把"拍摄地"错写成"此刻所在地"。
 	 */
-	private buildCaptureLocLine(media: CapturedMedia): string {
+	buildCaptureLocLine(media: CapturedMedia): string {
 		if (!this.settings.addLocation || !media.captureGps) return '';
 		return buildLocationLine(media.captureGps.lat, media.captureGps.lon, this.settings.mapRegion);
 	}
@@ -245,11 +269,11 @@ export default class FieldNotePlugin extends Plugin {
 	 * 取一次设备当前 GPS 生成定位行；失败只提示，不影响媒体写入。
 	 * 用于桌面 canvas 拍照（无 EXIF）与移动端系统相机无 EXIF 时的兜底。
 	 */
-	private async buildLocLineIfNeeded(): Promise<string> {
+	async buildLocLineIfNeeded(): Promise<string> {
 		if (!this.settings.addLocation) return '';
 		const loc = await getCurrentLocation();
 		if (loc.error) {
-			new Notice(`未添加定位：${loc.error}`);
+			new Notice(t('noLoc', loc.error));
 			return '';
 		}
 		return buildLocationLine(loc.lat, loc.lon, this.settings.mapRegion);
@@ -268,7 +292,7 @@ export default class FieldNotePlugin extends Plugin {
 
 		const { embed } = await saveMedia(this.app, media, this.settings.folder);
 		if (editor.getValue() !== snapshot) {
-			new Notice('笔记已变化，媒体已保存到库中但未插入，请手动插入。');
+			new Notice(t('conflict'));
 			return;
 		}
 
@@ -315,7 +339,7 @@ class CaptureModal extends Modal {
 	async onOpen(): Promise<void> {
 		const { contentEl } = this;
 		contentEl.empty();
-		contentEl.createEl('h2', { text: '拍照 / Take a picture' });
+		contentEl.createEl('h2', { text: t('take') });
 
 		this.previewEl = contentEl.createEl('img', { cls: 'fieldnote-preview' });
 		this.previewEl.hide();
@@ -336,7 +360,7 @@ class CaptureModal extends Modal {
 			this.videoEl.hide();
 			contentEl.createEl('p', {
 				cls: 'fieldnote-hint',
-				text: '无法访问摄像头（macOS Obsidian 可能缺少相机权限）。请使用“选图”命令，或用系统相机拍好后插入。',
+				text: t('cameraError'),
 			});
 			this.showChooseAction();
 		}
@@ -345,7 +369,7 @@ class CaptureModal extends Modal {
 	private showCaptureActions(): void {
 		if (!this.actionsEl) return;
 		this.actionsEl.empty();
-		this.addButton(this.actionsEl, 'Capture / 拍摄', async () => {
+		this.addButton(this.actionsEl, t('capture'), async () => {
 			if (!this.video) return;
 			const canvas = createEl('canvas');
 			canvas.width = this.video.videoWidth || 1280;
@@ -367,13 +391,13 @@ class CaptureModal extends Modal {
 	private showReviewActions(): void {
 		if (!this.actionsEl) return;
 		this.actionsEl.empty();
-		this.addButton(this.actionsEl, 'Retake / 重拍', () => {
+		this.addButton(this.actionsEl, t('retake'), () => {
 			this.dataUrl = null;
 			if (this.previewEl) this.previewEl.hide();
 			if (this.videoEl) this.videoEl.show();
 			void this.startCamera();
 		});
-		this.addButton(this.actionsEl, 'Insert / 插入', async () => {
+		this.addButton(this.actionsEl, t('insert'), async () => {
 			if (!this.dataUrl) return;
 			const media = await dataUrlToMedia(this.dataUrl, 0.9);
 			await this.onCapture(media);
@@ -390,13 +414,13 @@ class CaptureModal extends Modal {
 			}
 			this.showCaptureActions();
 		} catch {
-			new Notice('无法重新访问摄像头');
+			new Notice(t('retry'));
 		}
 	}
 
 	private showChooseAction(): void {
 		if (!this.actionsEl) return;
-		this.addButton(this.actionsEl, '选图 / Choose a photo', () => {
+		this.addButton(this.actionsEl, t('choose'), () => {
 			const input = activeDocument.body.createEl('input', {
 				attr: { type: 'file', accept: 'image/*' },
 				cls: 'fieldnote-file-input',

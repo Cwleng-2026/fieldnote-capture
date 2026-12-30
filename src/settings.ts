@@ -1,3 +1,4 @@
+import { t } from './i18n';
 import { App, PluginSettingTab, Setting } from 'obsidian';
 import type FieldNotePlugin from './main';
 
@@ -11,11 +12,11 @@ export class FieldNoteSettingTab extends PluginSettingTab {
 		containerEl.empty();
 
 		new Setting(containerEl)
-			.setName('Photo folder / 照片文件夹')
-			.setDesc('Folder for saved photos and videos. Leave empty to use the vault default attachment location. / 留空则使用 Obsidian 默认附件位置。')
+			.setName(t('folder'))
+			.setDesc(t('folderDesc'))
 			.addText((text) =>
 				text
-					.setPlaceholder('e.g. 现场照片')
+					.setPlaceholder(t('example'))
 					.setValue(this.plugin.settings.folder)
 					.onChange(async (value) => {
 						this.plugin.settings.folder = value;
@@ -24,8 +25,8 @@ export class FieldNoteSettingTab extends PluginSettingTab {
 			);
 
 		new Setting(containerEl)
-			.setName('Add location / 拍照后添加定位')
-			.setDesc('Request the device location when taking a photo and insert a location line below the image. / 拍照时请求定位并在图片下方插入定位行。')
+			.setName(t('tagging'))
+			.setDesc(t('tagDesc'))
 			.addToggle((toggle) =>
 				toggle
 					.setValue(this.plugin.settings.addLocation)
@@ -36,13 +37,13 @@ export class FieldNoteSettingTab extends PluginSettingTab {
 			);
 
 		new Setting(containerEl)
-			.setName('Map coordinate system / 地图坐标系')
-			.setDesc('Coordinates used in the Apple Maps link. Mainland China uses GCJ-02 for accurate placement. / 影响地图链接落点；中国境内需 GCJ-02 才准确。')
+			.setName(t('map'))
+			.setDesc(t('mapDesc'))
 			.addDropdown((dropdown) =>
 				dropdown
-					.addOption('cn', 'Mainland China (GCJ-02)')
-					.addOption('wgs84', 'Worldwide (WGS-84)')
-					.addOption('auto', 'Auto by coordinates / 按坐标自动')
+					.addOption('cn', t('cn'))
+					.addOption('wgs84', t('world'))
+					.addOption('auto', t('auto'))
 					.setValue(this.plugin.settings.mapRegion)
 					.onChange(async (value) => {
 						this.plugin.settings.mapRegion = value as typeof this.plugin.settings.mapRegion;

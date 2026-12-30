@@ -1,3 +1,4 @@
+import { t } from './i18n';
 import { App, normalizePath, TFile, Vault } from 'obsidian';
 import { readCaptureGps } from './media-gps';
 import type { CaptureGps } from './types';
@@ -137,14 +138,14 @@ export function dataUrlToMedia(dataUrl: string, quality: number): Promise<Captur
 			canvas.height = image.height;
 			const ctx = canvas.getContext('2d');
 			if (!ctx) {
-				reject(new Error('无法创建图像上下文'));
+				reject(new Error(t('context')));
 				return;
 			}
 			ctx.drawImage(image, 0, 0);
 			canvas.toBlob(
 				(blob) => {
 					if (!blob) {
-						reject(new Error('图像编码失败'));
+						reject(new Error(t('encode')));
 						return;
 					}
 					void blob.arrayBuffer().then((data) => resolve({ data, extension: 'jpg' }));
@@ -153,7 +154,7 @@ export function dataUrlToMedia(dataUrl: string, quality: number): Promise<Captur
 				quality,
 			);
 		};
-		image.onerror = () => reject(new Error('图像解码失败'));
+		image.onerror = () => reject(new Error(t('decode')));
 		image.src = dataUrl;
 	});
 }

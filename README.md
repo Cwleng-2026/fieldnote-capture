@@ -5,9 +5,9 @@
 
 ## 操作面板 / Quick Panel
 
-打开一篇可编辑的笔记，运行「FieldNote：操作面板 / Quick Panel」。拍照后可直接添加多行文字备注，也可以用手机键盘听写。保存后回到面板，继续记录。
+打开一篇可编辑的笔记，运行「FieldNote：操作面板」。拍照后可直接添加多行文字备注，也可以用手机键盘听写。保存后回到面板，继续记录。
 
-Open an editable note and run **FieldNote: 操作面板 / Quick Panel**. After taking a photo, type a multiline note or dictate with your phone keyboard. Save to return to the panel and keep capturing.
+Open an editable note and run **FieldNote: Quick Panel**. After taking a photo, type a multiline note or dictate with your phone keyboard. Save to return to the panel and keep capturing.
 
 ## 功能 / Features
 - 📷 拍照记录：编辑器右键菜单或命令面板调用相机，图片保存到库内并嵌入光标处（含行中插入）
@@ -22,7 +22,7 @@ Open an editable note and run **FieldNote: 操作面板 / Quick Panel**. After t
 - 🔒 隐私优先：定位仅在本机通过浏览器 API 获取，无遥测、无网络上传；地图链接仅在点击时打开
 
 ## 安装 / Installation
-**社区插件（审核通过后）**：Settings → Community plugins → Browse → 搜索 `FieldNote` → Install & Enable
+**社区插件**：Settings → Community plugins → Browse → 搜索 `FieldNote` → Install & Enable
 
 **BRAT（测试版）**：在 BRAT 中添加仓库地址 `Cwleng-2026/fieldnote-capture`，启用后即可体验最新构建。
 
