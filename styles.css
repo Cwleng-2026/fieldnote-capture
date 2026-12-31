@@ -27,3 +27,90 @@
 	opacity: 0;
 	pointer-events: none;
 }
+
+/* Quick Panel: keep layout scoped to this modal. */
+.modal.fieldnote-panel {
+	width: min(410px, 94vw);
+}
+.fieldnote-panel .fieldnote-filename {
+	color: var(--text-muted);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	margin-bottom: 14px;
+}
+.fieldnote-panel .fieldnote-grid {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 12px;
+}
+.fieldnote-panel .fieldnote-location-row {
+	grid-column: 1/-1;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	min-height: 48px;
+}
+.fieldnote-panel .fieldnote-knob {
+	display: block;
+	width: 24px;
+	height: 24px;
+	background: white;
+	border-radius: 50%;
+}
+.fieldnote-panel .fieldnote-feedback {
+	color: var(--text-muted);
+	text-align: center;
+	font-size: 14px;
+	margin: 10px 0;
+	overflow-wrap: anywhere;
+}
+.fieldnote-panel textarea.fieldnote-memo {
+	width: 100%;
+	height: clamp(96px,22vh,180px);
+	font-size: 16px;
+	resize: vertical;
+}
+.fieldnote-panel .fieldnote-memo-actions {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 12px;
+	margin-top: 12px;
+}
+.fieldnote-panel button.fieldnote-close {
+	width: 100%;
+}
+.fieldnote-panel button.fieldnote-action {
+	width: 100%;
+	min-width: 0;
+	white-space: normal;
+	text-align: center;
+	line-height: 1.2;
+	font-size: 16px;
+	gap: 8px;
+	border-radius: 12px;
+	height: 84px;
+	flex-direction: column;
+}
+.fieldnote-panel button.fieldnote-camera {
+	grid-column: 1/-1;
+	height: 108px;
+}
+.fieldnote-panel button.fieldnote-note {
+	grid-column: 1/-1;
+	height: 58px;
+	flex-direction: row;
+}
+.fieldnote-panel button.fieldnote-switch {
+	width: 54px;
+	height: 30px;
+	border-radius: 16px;
+	padding: 3px;
+	display: flex;
+	justify-content: flex-start;
+	background: var(--background-modifier-border-hover);
+}
+.fieldnote-panel button.fieldnote-switch[aria-checked="true"] {
+	justify-content: flex-end;
+	background: var(--interactive-accent);
+}

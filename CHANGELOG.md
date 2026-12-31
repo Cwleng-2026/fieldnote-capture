@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.3 — Community review fixes
+
+- Move Quick Panel layout and switch states into scoped CSS.
+- Handle asynchronous errors and expose searchable settings with a legacy fallback.
+- Use Node built-ins and require lint, build and regression checks before release.
+
 ## 1.1.2 — 中英文界面 / Localized interface
 
 - 跟随 Obsidian 语言显示中文或英文，保留原命令 ID 和笔记格式。

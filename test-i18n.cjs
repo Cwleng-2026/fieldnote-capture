@@ -33,10 +33,14 @@ async function check(lang,legacy){
  new Function('module','require',fs.readFileSync('main.js','utf8'))(out,()=>obs)
  const plugin=new out.exports.default()
  plugin.app={workspace:{on(){},getActiveViewOfType(){return null}}}
- plugin.manifest={version:'1.1.2'}
+ plugin.manifest={version:'1.1.3'}
  await plugin.onload()
  tab.containerEl={empty(){}}
- tab.display()
+ if(legacy) tab.display()
+ else for(const item of tab.getSettingDefinitions()){
+   const row=new Setting()
+   row.setName(item.name);row.setDesc(item.desc);item.render(row,{})
+ }
  assert.deepEqual(labels,['folder','folderDesc','example','tagging','tagDesc','map','mapDesc','cn','world','auto'].map(k=>expected[k]))
  await commands.diagnose.callback()
  assert.ok(log.at(-1).includes(expected.diag))

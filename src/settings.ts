@@ -1,5 +1,5 @@
 import { t } from './i18n';
-import { App, PluginSettingTab, Setting } from 'obsidian';
+import { App, PluginSettingTab, Setting, type SettingDefinitionRender } from 'obsidian';
 import type FieldNotePlugin from './main';
 
 export class FieldNoteSettingTab extends PluginSettingTab {
@@ -7,48 +7,51 @@ export class FieldNoteSettingTab extends PluginSettingTab {
 		super(app, plugin);
 	}
 
+	// Both the 1.13+ search index and the legacy UI use the same controls.
+	getSettingDefinitions(): (SettingDefinitionRender & {render: (row: Setting) => void})[] {
+		const settings = this.plugin.settings;
+		return [
+			{
+				name: t('folder'), desc: t('folderDesc'),
+				render: (row: Setting) => {
+					row.addText(text => text.setPlaceholder(t('example'))
+						.setValue(settings.folder).onChange(async value => {
+							settings.folder = value;
+							await this.plugin.saveSettings();
+						}));
+				},
+			},
+			{
+				name: t('tagging'), desc: t('tagDesc'),
+				render: (row: Setting) => {
+					row.addToggle(toggle => toggle.setValue(settings.addLocation)
+						.onChange(async value => {
+							settings.addLocation = value;
+							await this.plugin.saveSettings();
+						}));
+				},
+			},
+			{
+				name: t('map'), desc: t('mapDesc'),
+				render: (row: Setting) => {
+					row.addDropdown(menu => menu.addOption('cn', t('cn'))
+						.addOption('wgs84', t('world')).addOption('auto', t('auto'))
+						.setValue(settings.mapRegion).onChange(async value => {
+							if (value !== 'cn' && value !== 'wgs84' && value !== 'auto') return;
+							settings.mapRegion = value;
+							await this.plugin.saveSettings();
+						}));
+				},
+			},
+		];
+	}
+
 	display(): void {
-		const { containerEl } = this;
-		containerEl.empty();
-
-		new Setting(containerEl)
-			.setName(t('folder'))
-			.setDesc(t('folderDesc'))
-			.addText((text) =>
-				text
-					.setPlaceholder(t('example'))
-					.setValue(this.plugin.settings.folder)
-					.onChange(async (value) => {
-						this.plugin.settings.folder = value;
-						await this.plugin.saveSettings();
-					}),
-			);
-
-		new Setting(containerEl)
-			.setName(t('tagging'))
-			.setDesc(t('tagDesc'))
-			.addToggle((toggle) =>
-				toggle
-					.setValue(this.plugin.settings.addLocation)
-					.onChange(async (value) => {
-						this.plugin.settings.addLocation = value;
-						await this.plugin.saveSettings();
-					}),
-			);
-
-		new Setting(containerEl)
-			.setName(t('map'))
-			.setDesc(t('mapDesc'))
-			.addDropdown((dropdown) =>
-				dropdown
-					.addOption('cn', t('cn'))
-					.addOption('wgs84', t('world'))
-					.addOption('auto', t('auto'))
-					.setValue(this.plugin.settings.mapRegion)
-					.onChange(async (value) => {
-						this.plugin.settings.mapRegion = value as typeof this.plugin.settings.mapRegion;
-						await this.plugin.saveSettings();
-					}),
-			);
+		this.containerEl.empty();
+		for (const item of this.getSettingDefinitions()) {
+			const row = new Setting(this.containerEl).setName(item.name);
+			if (item.desc) row.setDesc(item.desc);
+			item.render(row);
+		}
 	}
 }

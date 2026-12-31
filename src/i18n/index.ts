@@ -8,7 +8,7 @@ const chinese: Messages = zh;
 function messages(): Messages {
     // getLanguage was added in Obsidian 1.8.7.
     const locale = (typeof getLanguage === 'function' && getLanguage())
-        || (typeof document !== 'undefined' && document.documentElement.lang)
+        || (typeof activeDocument !== 'undefined' && activeDocument.documentElement.lang)
         || moment?.locale?.() || 'en';
     return /^zh([-_]|$)/i.test(locale) ? chinese : en;
 }

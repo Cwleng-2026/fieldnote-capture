@@ -2,12 +2,13 @@ const assert=require('node:assert/strict')
 const source=require('fs').readFileSync('main.js','utf8')
 let buttons={}, area, toggle
 class El {
- style={}
+ classes=new Set()
+ get style(){throw Error('Inline style access')}
  createEl(tag,opt={}){ const el=new El();if(opt.attr?.role==='switch')toggle=el;if(tag==='textarea')area=el;if(opt.text)buttons[opt.text]=el;return el }
  createSpan(){return new El()}
  createDiv(){return new El()}
  setText(t){this.text=t}
- empty(){} hide(){} show(){} addClass(){} remove(){} focus(){} blur(){} click(){} setAttribute(k,v){this[k]=v}
+ empty(){} hide(){} show(){} addClass(name){this.classes.add(name)} remove(){} focus(){} blur(){} click(){} setAttribute(k,v){this[k]=v}
 }
 const cmds={}
 const lang=process.argv[2] || 'zh'
@@ -33,6 +34,13 @@ plugin.app={workspace:{on(){},getActiveViewOfType:()=>view},vault:{getConfig:()=
  assert.equal(Object.keys(cmds).length,5)
  cmds['quick-panel'].callback()
  const p=plugin.panel
+ assert.ok(p.modalEl.classes.has('fieldnote-panel'))
+ assert.ok(toggle.classes.has('fieldnote-switch'))
+ assert.ok(p.controls[0].classes.has('fieldnote-camera'))
+ assert.ok(p.controls[1].classes.has('fieldnote-note'))
+ await p.run(async()=>{throw 'failure'})
+ assert.equal(p.feedback.text,'failure')
+ p.status(zh?'准备就绪':'Ready')
  assert.equal(cmds['quick-panel'].name,zh?'操作面板':'Quick Panel')
  assert.equal(cmds['take-picture'].name,zh?'拍照':'Take Photo')
  assert.equal(p.feedback.text,zh?'准备就绪':'Ready')

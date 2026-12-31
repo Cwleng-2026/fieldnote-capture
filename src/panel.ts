@@ -5,6 +5,10 @@ import { getCurrentLocation as locate } from './location'
 import { buildLocationLine as mapLink } from './coordinates'
 import { fileToMedia as decode, saveMedia, type CapturedMedia } from './media'
 
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error)
+}
+
 export class Panel extends obs.Modal {
   private live = false
   private busy = false
@@ -49,7 +53,7 @@ export class Panel extends obs.Modal {
     this.renderLocation()
     this.controls.forEach(b => b.disabled = true)
     try { this.check(); await job() }
-    catch (err) { this.status(err.message || String(err)) }
+    catch (err) { this.status(errorMessage(err)) }
     finally {
       this.busy = false
       this.renderLocation()
@@ -58,46 +62,44 @@ export class Panel extends obs.Modal {
   }
   onOpen() {
     this.live = true
-    this.modalEl.style.width = 'min(410px, 94vw)'
+    this.modalEl.addClass('fieldnote-panel')
     this.titleEl.setText('FieldNote')
     const root = this.contentEl
     const name = root.createDiv({text:this.file.basename})
-    name.style.cssText = 'color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:14px'
+    name.addClass('fieldnote-filename')
     const grid = this.grid = root.createDiv()
-    grid.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:12px'
+    grid.addClass('fieldnote-grid')
     this.controls = []
-    const button = (label: string, icon: string, height: number, wide: boolean, action: () => void) => {
+    const button = (label: string, icon: string, variant: 'camera' | 'note' | 'secondary', action: () => void) => {
       const b = grid.createEl('button')
-      b.style.cssText = 'width:100%;min-width:0;white-space:normal;text-align:center;line-height:1.2;font-size:16px;gap:8px;border-radius:12px;height:'+height+'px;flex-direction:'+(height>70?'column':'row')
-      if (wide) b.style.gridColumn = '1 / -1'
+      b.addClass('fieldnote-action')
+      if (variant !== 'secondary') b.addClass('fieldnote-' + variant)
       obs.setIcon(b.createSpan(), icon)
       b.createSpan({text:label})
       b.onclick = action
       this.controls.push(b)
       return b
     }
-    button(t('take'),'camera',108,true,()=>this.pick(true)).addClass('mod-cta')
-    button(t('memo'),'pencil',58,true,()=>this.memo())
-    button(t('location'),'map-pin',84,false,()=>this.run(async()=>{
+    button(t('take'),'camera','camera',()=>this.pick(true)).addClass('mod-cta')
+    button(t('memo'),'pencil','note',()=>this.memo())
+    button(t('location'),'map-pin','secondary',()=>void this.run(async()=>{
       this.status(t('locating'))
       const point = await locate()
       if (point.error) throw Error(t('failed')+' · '+point.error)
       this.insert(mapLink(point.lat, point.lon, this.plugin.settings.mapRegion))
       this.status(t('located'))
     }))
-    button(t('media'),'image-plus',84,false,()=>this.pick(false))
+    button(t('media'),'image-plus','secondary',()=>this.pick(false))
     const row = grid.createDiv()
-    row.style.gridColumn = '1 / -1'
-    row.style.cssText = 'grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;min-height:48px'
+    row.addClass('fieldnote-location-row')
     row.createSpan({text:t('tagging')})
     const sw = row.createEl('button',{attr:{type:'button',role:'switch','aria-label':t('tagging')}})
+    sw.addClass('fieldnote-switch')
     const knob = sw.createSpan()
-    knob.style.cssText = 'display:block;width:24px;height:24px;background:white;border-radius:50%'
+    knob.addClass('fieldnote-knob')
     const render = ()=>{
       const on = !!this.plugin.settings.addLocation
       sw.setAttribute('aria-checked', String(on))
-      sw.style.cssText = 'width:54px;height:30px;border-radius:16px;padding:3px;display:flex;justify-content:'+
-        (on?'flex-end':'flex-start')+';background:'+(on?'var(--interactive-accent)':'var(--background-modifier-border-hover)')
       sw.disabled = !!this.busy || !!this.plugin.savingLocation
     }
     this.renderLocation = render
@@ -113,7 +115,7 @@ export class Panel extends obs.Modal {
       try {
         await plugin.saveSettings()
         if (this.live) this.status(old?t('off'):t('on'))
-      } catch (err) {
+      } catch {
         plugin.settings.addLocation = old
         new obs.Notice(t('rollback'))
         if (this.live) this.status(t('restore'))
@@ -123,10 +125,10 @@ export class Panel extends obs.Modal {
       }
     }
     this.feedback = root.createDiv({attr:{role:'status','aria-live':'polite'}})
-    this.feedback.style.cssText = 'color:var(--text-muted);text-align:center;font-size:14px;margin:10px 0;overflow-wrap:anywhere'
+    this.feedback.addClass('fieldnote-feedback')
     this.status(t('ready'))
     this.exit = root.createEl('button',{text:t('close'),cls:'mod-muted'})
-    this.exit.style.width = '100%'
+    this.exit.addClass('fieldnote-close')
     this.exit.onclick = ()=>this.close()
   }
   memo() {
@@ -135,7 +137,7 @@ export class Panel extends obs.Modal {
     const form = this.contentEl.createDiv()
     this.status(t('memo'))
     const area = form.createEl('textarea',{attr:{placeholder:t('placeholder'), 'aria-label':t('memo')}})
-    area.style.cssText = 'width:100%;height:clamp(96px,22vh,180px);font-size:16px;resize:vertical'
+    area.addClass('fieldnote-memo')
     area.value = this.plugin.draft?.file === this.file ? this.plugin.draft.text : ''
     area.oninput = ()=>this.plugin.draft = {file:this.file,text:area.value}
     const done = ()=>{
@@ -143,16 +145,15 @@ export class Panel extends obs.Modal {
       area.blur()
       form.remove()
       this.grid.show()
-      this.grid.style.display = 'grid'
       this.exit.show()
     }
     const bar = form.createDiv()
-    bar.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px'
+    bar.addClass('fieldnote-memo-actions')
     bar.createEl('button',{text:t('cancel')}).onclick = ()=>{ done(); this.status(t('cancelMemo')) }
     bar.createEl('button',{text:t('save'),cls:'mod-cta'}).onclick = ()=>{
       if (!area.value.trim()) { area.focus(); return }
       try { this.insert(area.value.replace(/\n+$/,'')); done(); this.status(t('added')) }
-      catch(err) { this.status(err.message+t('draft')) }
+      catch(err) { this.status(errorMessage(err)+t('draft')) }
     }
     area.focus()
   }
@@ -175,7 +176,7 @@ export class Panel extends obs.Modal {
       if (!files.length) return cancel()
       input.remove()
       if (input === this.input && this.live)
-        this.run(()=>this.importFiles(files,camera,gps,false))
+        void this.run(()=>this.importFiles(files,camera,gps,false))
     }
     input.click()
   }
@@ -197,7 +198,7 @@ export class Panel extends obs.Modal {
         }
         count++
         if (line) located++
-      } catch(err) { this.check(); failure = err.message || String(err) }
+      } catch(err) { this.check(); failure = errorMessage(err) }
     }
     this.status(failure ? t('partial', count, files.length, failure) :
       camera ? (located?t('photoGps'):this.plugin.settings.addLocation?t('photoOnly'):t('photo')) :
